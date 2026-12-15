@@ -1,0 +1,9 @@
+{% extends 'partners/base.html' %}
+{% load partner_tags %}
+{% block title %}Главная — Атлет Про{% endblock %}
+{% block breadcrumbs %}<li class="breadcrumb-item active">Главная</li>{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Главная</h1>
+<div class="row g-3 mb-4"><div class="col-md-4"><a class="card card-hover text-center text-decoration-none p-3" href="{% url 'partners:partner_list' %}"><div>Партнёров</div><div class="h3">{% total_partners %}</div></a></div><div class="col-md-4"><a class="card card-hover text-center text-decoration-none p-3" href="{% if is_admin %}{% url 'partners:product_list' %}{% endif %}"><div>Видов продукции</div><div class="h3">{{ products_count }}</div></a></div><div class="col-md-4"><a class="card card-hover text-center text-decoration-none p-3" href="{% if is_admin %}{% url 'partners:sales_list' %}{% endif %}"><div>Продано</div><div class="h3">{{ sold_total|pieces }}</div></a></div></div>
+<h2 class="h5">Последние продажи</h2><div class="table-responsive"><table class="table table-striped table-hover"><thead><tr><th>Партнёр</th><th>Продукция</th><th>Количество</th><th>Дата</th></tr></thead><tbody>{% for s in last_sales %}<tr><td>{{ s.partner.company_name }}</td><td>{{ s.product.name }}</td><td>{{ s.quantity|pieces }}</td><td>{{ s.sale_date|date:"d.m.Y" }}</td></tr>{% empty %}<tr><td colspan="4">Продаж нет.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

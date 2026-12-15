@@ -1,0 +1,21 @@
+{% extends 'partners/base.html' %}
+{% load partner_tags %}
+{% block title %}Продажи — Атлет Про{% endblock %}
+{% block breadcrumbs %}<li class="breadcrumb-item active">Продажи</li>{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Продажи</h1>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-12 col-md"><input type="search" name="q" value="{{ search_query }}" class="form-control" placeholder="Поиск" aria-label="Поиск"></div>
+    <div class="col-8 col-md-4">
+        <select name="type" class="form-select" aria-label="Тип">
+            <option value="">Все партнёры</option>
+            {% for item in partners %}
+                <option value="{{ item.pk }}" {% if selected_type == item.pk|stringformat:'s' %}selected{% endif %}>{{ item.company_name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-4 col-md-auto d-grid"><button class="btn btn-accent">Найти</button></div>
+</form>
+{% if is_admin %}<form method="post" action="?{{ request.GET.urlencode }}" class="mb-3">{% csrf_token %}<button class="btn btn-outline-secondary"><i class="bi bi-download"></i> Экспорт в CSV</button></form>{% endif %}
+<div class="table-responsive"><table class="table table-striped table-hover"><thead><tr><th>Партнёр</th><th>Продукция</th><th>Количество</th><th>Дата</th></tr></thead><tbody>{% for s in object_list %}<tr><td>{{ s.partner.company_name }}</td><td>{{ s.product.name }}</td><td>{{ s.quantity|pieces }}</td><td>{{ s.sale_date|date:"d.m.Y" }}</td></tr>{% empty %}<tr><td colspan="4">Продаж нет.</td></tr>{% endfor %}</tbody></table></div>{% include 'partners/pagination.html' %}
+{% endblock %}

@@ -1,4 +1,6 @@
+import csv
 import math
+from pathlib import Path
 
 from .models import MaterialType, ProductType
 
@@ -26,3 +28,22 @@ def calculate_material(product_type_id, material_type_id, product_count, param_o
     # Процент брака хранится в процентах (0.50 означает 0.5 %), поэтому делим на 100
     material_with_defect = material_total * (1 + float(material_type.defect_percent) / 100)
     return math.ceil(material_with_defect)
+
+
+def save_csv(file_name, header, rows):
+    """Сохраняет CSV в «Документы». Возвращает (успех, сообщение)."""
+    folder = Path.home() / 'Documents'
+    path = folder / file_name
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        # utf-8-sig и «;» нужны, чтобы Excel правильно показал русский текст
+        with open(path, 'w', newline='', encoding='utf-8-sig') as file:
+            writer = csv.writer(file, delimiter=';')
+            writer.writerow(header)
+            for row in rows:  # запись по одной строке
+                writer.writerow(row)
+    except PermissionError:
+        return False, f'Не удалось сохранить «{file_name}»: закройте файл (например, в Excel) и повторите.'
+    except OSError as error:
+        return False, f'Не удалось сохранить «{file_name}»: {error.strerror}.'
+    return True, f'Список сохранён в файл {path} (строк: {len(rows)}).'

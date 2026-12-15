@@ -1,17 +1,9 @@
 {% extends 'partners/base.html' %}
-
 {% block title %}Ошибка — Атлет Про{% endblock %}
-{% block header %}Ошибка{% endblock %}
-
 {% block content %}
-    <div class="message message_error" role="alert">
-        <span class="message_icon" aria-hidden="true">✖</span>
-        <div>
-            <div class="message_title">Ошибка</div>
-            <div>{{ error_text }}</div>
-        </div>
-    </div>
-    <a class="btn" href="{% url 'partners:partner_list' %}">
-        Вернуться к списку партнёров
-    </a>
+<div class="alert alert-danger">
+    <h1 class="h4">Ошибка</h1>
+    <p>Не удалось связаться с базой данных. Проверьте, что сервер PostgreSQL запущен, и обновите страницу.</p>
+    <a class="btn btn-outline-danger" href="{% url 'partners:partner_list' %}">На главную</a>
+</div>
 {% endblock %}

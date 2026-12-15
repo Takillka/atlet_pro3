@@ -6,5 +6,5 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('partners/', include('partners.urls')),
     # Главная страница сайта сразу открывает список партнёров
-    path('', RedirectView.as_view(url='/partners/', permanent=False)),
+    path('', RedirectView.as_view(url='/partners/home/', permanent=False)),
 ]

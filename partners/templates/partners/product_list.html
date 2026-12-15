@@ -1,38 +1,35 @@
 {% extends 'partners/base.html' %}
-
-{% block title %}Атлет Про — Продукция{% endblock %}
-{% block header %}Продукция{% endblock %}
-
+{% load partner_tags %}
+{% block title %}Продукция — Атлет Про{% endblock %}
+{% block breadcrumbs %}<li class="breadcrumb-item active">Продукция</li>{% endblock %}
 {% block content %}
-<h2 class="content_heading">Каталог продукции</h2>
-<p class="content_description">Спортивный инвентарь, производимый компанией.</p>
+<h1 class="h3 mb-3">Продукция</h1>
 
-<div class="table_wrap">
-    <table class="sales_table">
-        <thead>
-            <tr>
-                <th>Артикул</th>
-                <th>Наименование</th>
-                <th>Тип продукции</th>
-                <th>Материал</th>
-                <th class="cell_number">Мин. цена</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for product in products %}
-                <tr>
-                    <td>{{ product.article }}</td>
-                    <td>{{ product.name }}</td>
-                    <td>{{ product.product_type.name }}</td>
-                    <td>{{ product.material_type.name }}</td>
-                    <td class="cell_number">{{ product.min_partner_price }} ₽</td>
-                </tr>
-            {% empty %}
-                <tr>
-                    <td colspan="5" class="empty_text">Продукция пока не добавлена.</td>
-                </tr>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-12 col-md"><input type="search" name="q" value="{{ search_query }}" class="form-control" placeholder="Поиск" aria-label="Поиск"></div>
+    <div class="col-8 col-md-4">
+        <select name="type" class="form-select" aria-label="Тип">
+            <option value="">Все типы</option>
+            {% for item in product_types %}
+                <option value="{{ item.pk }}" {% if selected_type == item.pk|stringformat:'s' %}selected{% endif %}>{{ item.name }}</option>
             {% endfor %}
+        </select>
+    </div>
+    <div class="col-4 col-md-auto d-grid"><button class="btn btn-accent">Найти</button></div>
+</form>
+
+{% if is_admin %}<form method="post" action="?{{ request.GET.urlencode }}" class="mb-3">{% csrf_token %}<button class="btn btn-outline-secondary"><i class="bi bi-download"></i> Экспорт в CSV</button></form>{% endif %}
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead><tr><th>Артикул</th><th>Наименование</th><th>Тип</th><th>Материал</th><th class="text-end">Мин. стоимость</th></tr></thead>
+        <tbody>
+        {% for product in products %}
+            <tr><td>{{ product.article }}</td><td>{{ product.name }}</td><td>{{ product.product_type }}</td><td>{{ product.material_type }}</td><td class="text-end">{{ product.min_partner_price|rubles }}</td></tr>
+        {% empty %}
+            <tr><td colspan="5" class="text-muted">Ничего не найдено.</td></tr>
+        {% endfor %}
         </tbody>
     </table>
 </div>
+{% include 'partners/pagination.html' %}
 {% endblock %}

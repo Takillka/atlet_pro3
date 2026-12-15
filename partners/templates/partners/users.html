@@ -1,0 +1,8 @@
+{% extends 'partners/base.html' %}
+{% load partner_tags %}
+{% block title %}Пользователи — Атлет Про{% endblock %}
+{% block breadcrumbs %}<li class="breadcrumb-item active">Пользователи</li>{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Пользователи</h1>
+<div class="table-responsive"><table class="table table-striped table-hover"><thead><tr><th>Логин</th><th>Последний вход</th><th>Роль</th></tr></thead><tbody>{% for u, r in rows %}<tr><td>{{ u.username }}</td><td>{{ u.last_login|date:"d.m.Y H:i"|default:"—" }}</td><td><form method="post" class="d-flex gap-2">{% csrf_token %}<input type="hidden" name="user_id" value="{{ u.pk }}"><select name="role" class="form-select">{% for name in roles %}<option {% if name == r %}selected{% endif %}>{{ name }}</option>{% endfor %}</select><button class="btn btn-accent">Сохранить</button></form></td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

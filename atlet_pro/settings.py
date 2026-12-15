@@ -51,6 +51,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'partners.roles.role_context',
             ],
         },
     },
@@ -64,7 +65,7 @@ WSGI_APPLICATION = 'atlet_pro.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'atlet_pro',
+        'NAME': 'atlet_pro_new',
         'USER': 'postgres',
         'PASSWORD': '123',
         'HOST': 'localhost',
@@ -123,3 +124,7 @@ MAILERS = {
 # Default primary key field type
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+LOGIN_URL = 'partners:login'
+LOGIN_REDIRECT_URL = 'partners:home'
+LOGOUT_REDIRECT_URL = 'partners:login'

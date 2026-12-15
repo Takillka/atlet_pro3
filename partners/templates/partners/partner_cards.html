@@ -1,0 +1,42 @@
+{% load partner_tags %}
+{% if is_admin %}<form method="post" action="?{{ request.GET.urlencode }}" class="mb-3">{% csrf_token %}<button class="btn btn-outline-secondary"><i class="bi bi-download"></i> Экспорт в CSV</button></form>{% endif %}
+        <div class="row g-3">
+            {% for partner in partners %}
+            <div class="col-md-6 col-xl-4">
+                <div class="card card-hover h-100">
+                    <div class="card-body">
+                        <span class="badge text-bg-success float-end">{{ partner.get_discount }}%</span>
+                        <h2 class="h6">{{ partner.partner_type.name }} | {{ partner.company_name }}</h2>
+                        <div class="text-muted">{{ partner.director_name }}</div>
+                        <div><i class="bi bi-telephone"></i> {{ partner.phone }}</div>
+                        <div><i class="bi bi-star"></i> Рейтинг: {{ partner.rating }}</div>
+                    </div>
+                    <div class="card-footer d-flex justify-content-between">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#view{{ partner.pk }}"><i class="bi bi-eye"></i> Просмотр</button>
+                        <a class="btn btn-sm btn-accent" href="{% url 'partners:partner_detail' partner.pk %}">Подробнее</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12"><div class="alert alert-info">Партнёры по заданным критериям не найдены.</div></div>
+            {% endfor %}
+        </div>
+        <div class="mt-3">{% include 'partners/pagination.html' %}</div>
+{% for partner in partners %}
+<div class="modal fade" id="view{{ partner.pk }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header brand-bg">
+                <h2 class="modal-title h5">{{ partner.company_name }}</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Адрес:</strong> {{ partner.legal_address }}</p>
+                <p><strong>Email:</strong> {{ partner.email }}</p>
+                <p><strong>Продано:</strong> {{ partner.get_total_sales|pieces }}</p>
+            </div>
+            <div class="modal-footer"><a class="btn btn-accent" href="{% url 'partners:partner_detail' partner.pk %}">Открыть карточку</a></div>
+        </div>
+    </div>
+</div>
+{% endfor %}

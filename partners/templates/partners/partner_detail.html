@@ -1,0 +1,34 @@
+{% extends 'partners/base.html' %}
+{% load partner_tags %}
+{% block title %}{{ partner.company_name }} — Атлет Про{% endblock %}
+{% block breadcrumbs %}
+<li class="breadcrumb-item"><a href="{% url 'partners:partner_list' %}">Партнёры</a></li>
+<li class="breadcrumb-item active">{{ partner.company_name }}</li>
+{% endblock %}
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header brand-bg d-flex justify-content-between align-items-center">
+        <h1 class="h4 mb-0">{{ partner }}</h1>
+        {% if is_admin %}<a class="btn btn-sm btn-accent" href="{% url 'partners:partner_edit' partner.pk %}"><i class="bi bi-pencil"></i> Изменить</a>{% endif %}
+    </div>
+    <div class="card-body row">
+        <div class="col-md-6">Директор: {{ partner.director_name }}<br>Телефон: {{ partner.phone }}<br>Email: {{ partner.email }}</div>
+        <div class="col-md-6">Адрес: {{ partner.legal_address }}<br>ИНН: {{ partner.inn }}<br>Рейтинг: {{ partner.rating }}</div>
+    </div>
+</div>
+<h2 class="h5">История продаж</h2>
+{% if is_admin %}<form method="post" action="?{{ request.GET.urlencode }}" class="mb-3">{% csrf_token %}<button class="btn btn-outline-secondary"><i class="bi bi-download"></i> Экспорт в CSV</button></form>{% endif %}
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead><tr><th>Продукция</th><th class="text-end">Количество</th><th class="text-end">Дата продажи</th></tr></thead>
+        <tbody>
+        {% for sale in partner.sales.all %}
+            <tr><td>{{ sale.product.name }}</td><td class="text-end">{{ sale.quantity|pieces }}</td><td class="text-end">{{ sale.sale_date|date:"d.m.Y" }}</td></tr>
+        {% empty %}
+            <tr><td colspan="3" class="text-muted">У партнёра пока нет продаж.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p>Всего: {{ partner.get_total_sales|pieces }}, скидка {{ partner.get_discount }}%.</p>
+{% endblock %}

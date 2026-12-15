@@ -1,0 +1,36 @@
+{% extends 'partners/base.html' %}
+{% load partner_tags cache %}
+{% block title %}Статистика — Атлет Про{% endblock %}
+{% block breadcrumbs %}<li class="breadcrumb-item active">Статистика</li>{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Статистика</h1>
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card text-center card-hover h-100"><div class="card-body"><i class="bi bi-people fs-2"></i><div>Партнёров</div><div class="h3">{% total_partners %}</div></div></div></div>
+    <div class="col-md-4"><div class="card text-center card-hover h-100"><div class="card-body"><i class="bi bi-box-seam fs-2"></i><div>Видов продукции</div><div class="h3">{{ products_count }}</div></div></div></div>
+    <div class="col-md-4"><div class="card text-center card-hover h-100"><div class="card-body"><i class="bi bi-cart-check fs-2"></i><div>Продано</div><div class="h3">{{ sold_total|pieces }}</div></div></div></div>
+</div>
+<div id="slider" class="carousel carousel-dark slide mb-4" data-bs-ride="carousel">
+    <div class="carousel-inner brand-bg rounded text-center">
+        <div class="carousel-item active p-4">Атлет Про — спортивный инвентарь от производителя</div>
+        <div class="carousel-item p-4">Скидка партнёра растёт вместе с объёмом продаж: до 15%</div>
+        <div class="carousel-item p-4">Мячи, силовой инвентарь, тренажёры, ракетки, коврики</div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#slider" data-bs-slide="prev" aria-label="Назад"><span class="carousel-control-prev-icon"></span></button>
+    <button class="carousel-control-next" type="button" data-bs-target="#slider" data-bs-slide="next" aria-label="Вперёд"><span class="carousel-control-next-icon"></span></button>
+</div>
+<div class="row g-4">
+    <div class="col-lg-8">
+        {% cache 60 partner_types_table %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead><tr><th>Тип партнёра</th><th class="text-end">Количество</th></tr></thead>
+                <tbody>
+                {% for type in partner_types %}<tr><td>{{ type.name }}</td><td class="text-end">{{ type.partners_count }}</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endcache %}
+    </div>
+    <div class="col-lg-4">{% show_top_partners 3 %}</div>
+</div>
+{% endblock %}

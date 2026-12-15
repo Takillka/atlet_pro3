@@ -35,6 +35,9 @@ class Partner(models.Model):
 
     def get_total_sales(self):
         # Сумма количества всей реализованной продукции; None, если продаж нет
+        # В списке и карточке сумма уже посчитана аннотацией total_qty
+        if hasattr(self, 'total_qty'):
+            return self.total_qty or 0
         total = self.sales.aggregate(total=Sum('quantity'))['total']
         return total or 0
 
@@ -110,3 +113,19 @@ class PartnerProduct(models.Model):
 
     def __str__(self):
         return f'{self.partner} — {self.product} ({self.quantity})'
+
+
+class LoginLog(models.Model):
+    """Журнал входов: отдельная таблица без связей."""
+    username = models.CharField('Логин', max_length=150)
+    role = models.CharField('Роль', max_length=30, blank=True)
+    entry_point = models.CharField('Точка входа', max_length=20)
+    is_success = models.BooleanField('Успешно')
+    ip_address = models.GenericIPAddressField('IP-адрес', null=True)
+    created_at = models.DateTimeField('Дата и время', auto_now_add=True)
+
+    class Meta:
+        db_table = 'login_log'
+        ordering = ['-created_at']
+        verbose_name = 'Запись журнала'
+        verbose_name_plural = 'Журнал входов'

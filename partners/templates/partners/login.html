@@ -1,0 +1,14 @@
+{% extends 'partners/base.html' %}
+{% block title %}Вход — Атлет Про{% endblock %}
+{% block content %}
+<form method="post" class="card mx-auto p-4" style="max-width: 24rem">
+    {% csrf_token %}
+    <h1 class="h4">Вход в систему</h1>
+    {% if form.errors %}<div class="alert alert-danger">Неверный логин или пароль. Проверьте раскладку и регистр букв.</div>{% endif %}
+    <label class="form-label" for="id_username">Логин</label>
+    <input class="form-control mb-3" name="username" id="id_username" required autofocus>
+    <label class="form-label" for="id_password">Пароль</label>
+    <input class="form-control mb-3" type="password" name="password" id="id_password" required>
+    <button class="btn btn-accent">Войти</button>
+</form>
+{% endblock %}

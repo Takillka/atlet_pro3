@@ -1,87 +1,46 @@
 {% extends 'partners/base.html' %}
-
-{% block title %}Атлет Про — Партнёры{% endblock %}
-{% block header %}Партнёры{% endblock %}
-
-{% block header_actions %}
-    <a class="btn btn_accent" href="{% url 'partners:partner_create' %}">
-        + Добавить партнёра
-    </a>
-{% endblock %}
-
+{% load partner_tags %}
+{% block title %}Партнёры — Атлет Про{% endblock %}
+{% block breadcrumbs %}<li class="breadcrumb-item active">Партнёры</li>{% endblock %}
 {% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Партнёры <span class="badge text-bg-secondary">{% total_partners %}</span></h1>
+    {% if is_admin %}<a class="btn btn-accent" href="{% url 'partners:partner_create' %}"><i class="bi bi-plus-circle"></i> Добавить партнёра</a>{% endif %}
+</div>
+<div class="row g-4">
+    <div class="col-lg-9">
 
-<h2 class="content_heading">Список партнёров</h2>
+<form method="get" id="search" class="row g-2 mb-3">
+    <div class="col-12 col-md"><input type="search" name="q" value="{{ search_query }}" class="form-control" placeholder="Поиск" aria-label="Поиск"></div>
+    <div class="col-8 col-md-4">
+        <select name="type" class="form-select" aria-label="Тип">
+            <option value="">Все типы</option>
+            {% for item in partner_types %}
+                <option value="{{ item.pk }}" {% if selected_type == item.pk|stringformat:'s' %}selected{% endif %}>{{ item.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-4 col-md-auto d-grid"><button class="btn btn-accent">Найти</button></div>
+</form>
 
-<p class="content_description">
-    Управление партнёрами и просмотр информации о сотрудничестве.
-</p>
-
-<div class="partner_list">
-
-    {% for partner in partners %}
-
-        <div class="partner_card"
-             data-href="{% url 'partners:partner_edit' partner.id %}"
-             tabindex="0"
-             role="button"
-             aria-label="Редактировать партнёра {{ partner.company_name }}">
-
-            <div class="partner_info">
-
-                <div class="partner_name">
-                    {{ partner.partner_type.name }} |
-                    {{ partner.company_name }}
-                </div>
-
-                <div>Директор: {{ partner.director_name }}</div>
-                <div>Телефон: {{ partner.phone }}</div>
-                <div>Рейтинг: {{ partner.rating }}</div>
-
-            </div>
-
-            <div class="partner_side">
-
-                <div class="partner_discount">
-                    {{ partner.get_discount }}%
-                </div>
-
-                <a class="btn"
-                   href="{% url 'partners:partner_sales' partner.id %}">
-                    История продаж
-                </a>
-
-            </div>
-
-        </div>
-
-    {% empty %}
-
-        <p class="empty_text">
-            Партнёров пока нет. Нажмите «Добавить партнёра»,
-            чтобы создать первого.
-        </p>
-
-    {% endfor %}
-
+        <div id="results">{% include "partners/partner_cards.html" %}</div>
+    </div>
+    <aside class="col-lg-3">{% show_top_partners 5 %}</aside>
 </div>
 
 {% endblock %}
-
-{% block scripts %}
+{% block extra_js %}
 <script>
-document.querySelectorAll('.partner_card').forEach(function (card) {
-    function open_card(event) {
-        if (event.target.closest('a')) return;
-        window.location.href = card.dataset.href;
-    }
-    card.addEventListener('click', open_card);
-    card.addEventListener('keydown', function (event) {
-        if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            open_card(event);
-        }
-    });
-});
+var form = document.getElementById('search'), box = document.getElementById('results'), timer;
+function refresh() {
+    var query = new URLSearchParams(new FormData(form)).toString();
+    fetch('?' + query + '&partial=1')
+        .then(function (r) { if (!r.ok || r.redirected) { throw new Error(); } return r.text(); })
+        .then(function (html) { box.innerHTML = html; history.replaceState(null, '', '?' + query);
+            box.querySelectorAll('form[method=post]').forEach(function (f) { f.action = '?' + query; }); })
+        .catch(function () { box.innerHTML = '<div class="alert alert-danger">Не удалось обновить список. Обновите страницу.</div>'; });
+}
+form.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(refresh, 300); });
+form.addEventListener('submit', function (e) { e.preventDefault(); refresh(); });
 </script>
 {% endblock %}

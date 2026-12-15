@@ -1,0 +1,8 @@
+{% extends 'partners/base.html' %}
+{% load partner_tags %}
+{% block title %}Журнал входов — Атлет Про{% endblock %}
+{% block breadcrumbs %}<li class="breadcrumb-item active">Журнал входов</li>{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Журнал входов</h1>
+<div class="table-responsive"><table class="table table-striped table-hover"><thead><tr><th>Дата и время</th><th>Логин</th><th>Роль</th><th>Откуда</th><th>Результат</th><th>IP</th></tr></thead><tbody>{% for r in records %}<tr><td>{{ r.created_at|date:"d.m.Y H:i:s" }}</td><td>{{ r.username }}</td><td>{{ r.role|default:"—" }}</td><td>{{ r.entry_point }}</td><td>{{ r.is_success|yesno:"Успех,Ошибка" }}</td><td>{{ r.ip_address|default:"—" }}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

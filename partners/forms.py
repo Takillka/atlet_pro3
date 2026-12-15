@@ -10,13 +10,10 @@ class PartnerForm(forms.ModelForm):
         empty_label='— выберите тип —',
         error_messages={'required': 'Выберите тип партнёра из списка.'},
     )
-    rating = forms.IntegerField(
+    rating = forms.CharField(
         label='Рейтинг',
-        min_value=0,
         error_messages={
             'required': 'Укажите рейтинг партнёра.',
-            'invalid': 'Рейтинг должен быть целым числом, например 5.',
-            'min_value': 'Рейтинг не может быть отрицательным. Введите число от 0 и больше.',
         },
     )
 
@@ -38,6 +35,18 @@ class PartnerForm(forms.ModelForm):
                       'invalid': 'Email указан неверно. Пример правильного адреса: info@sport.ru'},
         }
 
+    def clean_rating(self):
+        try:
+            rating = int(self.cleaned_data['rating'])
+        except ValueError:
+            raise forms.ValidationError('Рейтинг должен быть целым числом, например 5.')
+        if rating < 0:
+            raise forms.ValidationError('Рейтинг не может быть отрицательным.')
+        return rating
+
+    def clean_phone_symbols(self, phone):
+        return all(symbol in '0123456789+-() ' for symbol in phone)
+
     def clean_inn(self):
         inn = self.cleaned_data['inn'].strip()
         # ИНН юрлица содержит 10 цифр, ИНН индивидуального предпринимателя — 12
@@ -48,12 +57,15 @@ class PartnerForm(forms.ModelForm):
     def clean_phone(self):
         phone = self.cleaned_data['phone'].strip()
         digits_count = sum(symbol.isdigit() for symbol in phone)
-        if digits_count < 10:
+        if digits_count < 10 or not self.clean_phone_symbols(phone):
             raise forms.ValidationError('Телефон должен содержать не меньше 10 цифр, например +7 913 452 18 30.')
         return phone
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # Единый стиль для всех полей формы
-        for field in self.fields.values():
-            field.widget.attrs['class'] = 'form_input'
+        for name, field in self.fields.items():
+            css = 'form-select' if name == 'partner_type' else 'form-control'
+            if self.is_bound and name in self.errors:
+                css += ' is-invalid'
+            field.widget.attrs['class'] = css
